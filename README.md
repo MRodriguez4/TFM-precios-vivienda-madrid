@@ -40,7 +40,7 @@ Todos los indicadores se refieren a 2018, el año de los anuncios. La población
     └── final/                Conjunto de estudio (no se sube al repositorio)
 ```
 
-`datos/procesados/` y `datos/final/` no se versionan porque se regeneran con los scripts, y porque `conjunto_estudio.csv` (unos 115 MB) supera el límite de tamaño de GitHub.
+`datos/procesados/` y `datos/final/` no se versionan porque se regeneran con los scripts.
 
 ## Instalación
 

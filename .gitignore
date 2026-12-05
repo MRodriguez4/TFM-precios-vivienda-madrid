@@ -4,8 +4,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Datos generados por los scripts (se regeneran; conjunto_estudio.csv supera
-# el límite de 100 MB de GitHub)
+# Datos generados por los scripts: se regeneran al ejecutarlos
 datos/procesados/
 datos/final/
 
