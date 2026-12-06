@@ -8,15 +8,15 @@ pandas con la librería `rdata`, sin necesidad de tener R instalado.
 
 Ficheros que se obtienen:
     - Madrid_Sale:     anuncios de venta de 2018 (94.815 filas, 42 columnas).
-    - Madrid_Polygons: 135 zonas/barrios de idealista con su geometría.
+    - Madrid_Polygons: 135 zonas de idealista con su geometría.
     - Madrid_POIS:     puntos de interés (centro, estaciones de metro, Castellana).
 
-Además, a cada anuncio se le asigna la zona (barrio) y el distrito en el que
+Además, a cada anuncio se le asigna la zona y el distrito en el que
 cae, para poder cruzarlo con los indicadores por distrito del Ayuntamiento.
 
 Uso:
-    python idealista18_madrid.py                 # descarga y genera los CSV
-    python idealista18_madrid.py --sin-barrios   # sin el cruce espacial
+    python idealista18_madrid.py                     # descarga (si hace falta) y genera los CSV
+    python idealista18_madrid.py --forzar-descarga   # vuelve a descargar los .rda
 """
 
 import argparse
@@ -157,16 +157,14 @@ def asignar_barrio(ventas, barrios):
     return ventas.join(info)
 
 
-def obtener_dataset(con_barrios=True, forzar_descarga=False):
+def obtener_dataset(forzar_descarga=False):
     """Descarga (si hace falta) y devuelve (ventas, barrios, pois)."""
     rutas = {n: descargar(n, forzar=forzar_descarga) for n in FICHEROS}
 
     ventas = cargar_ventas(rutas["Madrid_Sale"])
     pois = cargar_pois(rutas["Madrid_POIS"])
-    barrios = None
-    if con_barrios:
-        barrios = cargar_barrios(rutas["Madrid_Polygons"])
-        ventas = asignar_barrio(ventas, barrios)
+    barrios = cargar_barrios(rutas["Madrid_Polygons"])
+    ventas = asignar_barrio(ventas, barrios)
     return ventas, barrios, pois
 
 
@@ -174,31 +172,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--forzar-descarga", action="store_true",
                         help="volver a descargar los .rda aunque existan")
-    parser.add_argument("--sin-barrios", action="store_true",
-                        help="no asignar barrio/distrito (no requiere shapely)")
     args = parser.parse_args()
 
-    ventas, barrios, pois = obtener_dataset(
-        con_barrios=not args.sin_barrios, forzar_descarga=args.forzar_descarga
-    )
+    ventas, barrios, pois = obtener_dataset(forzar_descarga=args.forzar_descarga)
 
     DIR_IDEALISTA.mkdir(parents=True, exist_ok=True)
     ventas.to_csv(VENTAS_CSV, index=False)
     pois.to_csv(DIR_IDEALISTA / "madrid_pois.csv", index=False)
-    if barrios is not None:
-        barrios.assign(geometry=barrios["geometry"].map(lambda g: g.wkt)).to_csv(
-            DIR_IDEALISTA / "madrid_barrios.csv", index=False
-        )
+    barrios.assign(geometry=barrios["geometry"].map(lambda g: g.wkt)).to_csv(
+        DIR_IDEALISTA / "madrid_barrios.csv", index=False
+    )
 
     print(f"\nAnuncios: {len(ventas):,} filas x {ventas.shape[1]} columnas")
     print(f"Inmuebles únicos (ASSETID): {ventas['ASSETID'].nunique():,}")
     print("Anuncios por periodo:")
     print(ventas["PERIOD"].value_counts().sort_index().to_string())
-    if barrios is not None:
-        sin_barrio = ventas["LOCATIONID"].isna().sum()
-        cercanos = (ventas["ASIGNACION_ZONA"] == "zona más cercana").sum()
-        print(f"Anuncios asignados a la zona más cercana (a menos de {MARGEN_ZONA_M} m): {cercanos:,}")
-        print(f"Anuncios sin barrio asignado: {sin_barrio:,}")
+    sin_barrio = ventas["LOCATIONID"].isna().sum()
+    cercanos = (ventas["ASIGNACION_ZONA"] == "zona más cercana").sum()
+    print(f"Anuncios asignados a la zona más cercana (a menos de {MARGEN_ZONA_M} m): {cercanos:,}")
+    print(f"Anuncios sin zona asignada: {sin_barrio:,}")
     print(f"\nFicheros guardados en {DIR_IDEALISTA}")
 
 

@@ -37,8 +37,6 @@ Uso:
     python calidad_datos.py
 """
 
-import warnings
-
 import numpy as np
 import pandas as pd
 
@@ -87,17 +85,19 @@ DOMINIO_ANUNCIOS = {
     "DISTANCE_TO_CASTELLANA": ("mayor o igual que 0", lambda s: s >= 0),
 }
 
-# Relaciones entre variables que se deducen de su definición:
-# (nombre, descripción, variables que necesita, condición que se cumple).
-# Las distancias calculadas (_distancia_*) se obtienen en v7_consistencia a partir de las
-# coordenadas del anuncio y de los puntos de interés de idealista18.
+# Diferencia relativa admitida entre una distancia publicada y la calculada (1 %)
 TOLERANCIA_DISTANCIA = 0.01
 
 
 def coincide(d, publicada, calculada):
+    """La distancia publicada coincide con la calculada, salvo la tolerancia."""
     return (d[publicada] - d[calculada]).abs() <= TOLERANCIA_DISTANCIA * d[calculada]
 
 
+# Relaciones entre variables que se deducen de su definición:
+# (nombre, descripción, variables que necesita, condición que se cumple).
+# Las distancias calculadas (_distancia_*) se obtienen en v7_consistencia a partir de las
+# coordenadas del anuncio y de los puntos de interés de idealista18.
 CONSISTENCIA = [
     ("precio_unitario", "UNITPRICE = PRICE / CONSTRUCTEDAREA (tolerancia 1 %)",
      ["UNITPRICE", "PRICE", "CONSTRUCTEDAREA"],
@@ -352,9 +352,7 @@ def v8_panel(distritos):
     La comparación solo es válida en los indicadores aditivos (recuentos y superficies);
     el resumen cuenta las coincidencias únicamente entre ellos.
     """
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        centro = {panel: leer_hoja(panel, "CENTRO") for panel in PANELES}
+    centro = {panel: leer_hoja(panel, "CENTRO") for panel in PANELES}
     filas = []
     for col, panel, etiqueta, tipo, despues, fecha, _ in INDICADORES:
         hoja = centro[panel]
@@ -416,9 +414,7 @@ def v9_temporalidad(distritos):
     en cada distrito con el de la edición siguiente del panel, buscando la misma etiqueta.
     Si apenas cambia, la aproximación es razonable.
     """
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        hojas = {(p, cod): leer_hoja(p, hoja) for p in PANELES for cod, hoja in HOJAS.items()}
+    hojas = {(p, cod): leer_hoja(p, hoja) for p in PANELES for cod, hoja in HOJAS.items()}
     filas = []
     for col, panel, etiqueta, tipo, despues, fecha, _ in INDICADORES:
         if fecha in FECHAS_2018:

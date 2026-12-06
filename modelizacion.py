@@ -16,9 +16,8 @@ Decisiones:
     - Los hiperparámetros se eligen con validación cruzada anidada: dentro del entrenamiento de
       cada pliegue, GridSearchCV (Ridge) o RandomizedSearchCV con el mismo número de combinaciones
       (Random Forest y XGBoost), con tres pliegues internos del mismo tipo que la validación (por
-      distritos en la espacial). La
-      búsqueda usa una muestra del entrenamiento para acotar el tiempo de cálculo, y el modelo
-      final se entrena con todo el entrenamiento del pliegue.
+      distritos en la espacial). La búsqueda usa una muestra del entrenamiento para acotar el
+      tiempo de cálculo, y el modelo final se entrena con todo el entrenamiento del pliegue.
     - Métricas: MAE, RMSE y R² en euros por pliegue; la mejora entre escenarios se calcula
       pliegue a pliegue.
 
@@ -40,9 +39,11 @@ Salida (en datos/procesados/modelizacion/):
     - prueba_tiempos.csv (solo con --prueba): tiempo de un pliegue de D3 por modelo y validación.
 
 Uso:
-    python modelizacion.py             experimento completo (continúa si se interrumpió)
-    python modelizacion.py --prueba    un pliegue de D3 por modelo y validación, para medir tiempos
-    python modelizacion.py --reiniciar borra los resultados anteriores y empieza de cero
+    python modelizacion.py                experimento completo (continúa si se interrumpió)
+    python modelizacion.py --prueba       un pliegue de D3 por modelo y validación, para medir tiempos
+    python modelizacion.py --reiniciar    borra los resultados anteriores y empieza de cero
+    python modelizacion.py --sin-muestra  busca los hiperparámetros con todo el entrenamiento
+                                          (con --reiniciar si ya hay resultados)
 """
 
 import argparse
@@ -111,7 +112,8 @@ REFERENCIA_ESTADO = "BUILTTYPEID_3"
 
 REJILLAS = {
     "ridge": {"modelo__alpha": np.logspace(-3, 5, 17)},
-    # El número de árboles se fija en 300 (crear_pipeline): más árboles nunca empeoran el modelo
+    # El número de árboles se fija en 300 (crear_pipeline): en Random Forest añadir árboles no
+    # produce sobreajuste y, a partir de unos cientos, apenas cambia el error
     "random_forest": {
         "modelo__max_features": ["sqrt", 0.2, 0.33, 0.5, 0.7],
         "modelo__min_samples_leaf": [1, 2, 5, 10],

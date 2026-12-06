@@ -246,7 +246,7 @@ def analizar_vivienda(conjunto, escenarios, objetivo):
                                cmap="Blues", mincnt=1)
     ejes[1].set(title="Precio por m² y distancia al centro", xlabel="Distancia al centro (km)",
                 ylabel="€ por m²")
-    ejes[1].yaxis.set_major_formatter(lambda valor, _: f"{valor:,.0f}".replace(",", "."))
+    ejes[1].yaxis.set_major_formatter(formato_eje_es)
 
     # Una sola escala de color para los dos paneles, para que la leyenda sirva para ambos
     escala = LogNorm(vmin=1, vmax=max(superficie.get_array().max(), distancia.get_array().max()))
@@ -356,7 +356,7 @@ def analizar_pliegues(conjunto):
         ["pliegue", "distritos", "viviendas", "pct_viviendas", "nombres"]]
 
 
-# 7. Precio según conste o no la planta y la posición
+# 7. Precio según conste o no la planta, la posición y la calidad catastral
 
 def analizar_ausentes(conjunto, objetivo):
     """Precio de las viviendas sin dato de planta, posición o calidad catastral frente al resto.

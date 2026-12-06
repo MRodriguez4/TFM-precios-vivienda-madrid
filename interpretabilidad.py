@@ -15,8 +15,8 @@ Decisiones:
       variable es su coeficiente por su valor estandarizado, que es la diferencia respecto a la
       media del entrenamiento; el valor base es la constante del modelo.
     - Ridge y XGBoost se explican con todas las viviendas de cada pliegue. Random Forest, con una
-      muestra al azar de cada pliegue, porque su TreeSHAP tarda unos 12 segundos por vivienda
-      (árboles sin límite de profundidad).
+      muestra al azar de cada pliegue, porque su TreeSHAP tarda hasta unos 12 segundos por
+      vivienda (árboles sin límite de profundidad).
     - Las columnas que salen de una misma variable (el trimestre, y la planta y la posición con su
       indicador de dato ausente) se suman en cada vivienda antes de tomar el valor absoluto; lo
       mismo con todas las variables de un bloque.
@@ -41,6 +41,7 @@ Uso:
     python interpretabilidad.py                       # los tres modelos
     python interpretabilidad.py --modelos xgboost     # solo los indicados
     python interpretabilidad.py --prueba              # un pliegue con pocas viviendas, para medir
+                                                      # (borrar antes parciales/prueba/ para repetir)
 """
 import argparse
 import json
@@ -272,7 +273,9 @@ def figura_variables(variables, modelo="xgboost"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--modelos", nargs="+", choices=MODELOS, default=MODELOS)
-    parser.add_argument("--prueba", action="store_true", help="un pliegue por modelo y validación, 20 viviendas")
+    parser.add_argument("--prueba", action="store_true",
+                        help="un pliegue por modelo y validación, 20 viviendas "
+                             "(borrar parciales/prueba/ para repetir)")
     args = parser.parse_args()
 
     conjunto, definicion = cargar()

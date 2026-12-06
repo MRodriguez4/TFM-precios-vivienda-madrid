@@ -3,14 +3,15 @@ Rutas de los datos del proyecto, en un único sitio.
 
     datos/
     ├── originales/      ficheros tal como se descargan (no se modifican)
-    │   ├── ayuntamiento/    paneles de indicadores de distritos 2018-2022
+    │   ├── ayuntamiento/    paneles de indicadores de distritos 2019-2022
     │   └── idealista18/     .rda del paquete idealista18
     ├── procesados/      salidas intermedias de los scripts
-    │   ├── idealista18/     anuncios, barrios y puntos de interés en CSV
+    │   ├── idealista18/     anuncios, zonas y puntos de interés en CSV
     │   ├── distritos/       indicadores de distrito de 2018 y su diccionario
     │   ├── calidad/         perfil de las variables y cifras del capítulo de datos
     │   ├── exploratorio/    análisis exploratorio del conjunto final y sus figuras
-    │   └── modelizacion/    métricas, mejoras, hiperparámetros y predicciones de los modelos
+    │   ├── modelizacion/    métricas, mejoras, hiperparámetros y predicciones de los modelos
+    │   └── interpretabilidad/   comprobación de los modelos, importancia SHAP y sus figuras
     └── final/           conjunto de estudio, definición de los escenarios y pliegues
 """
 

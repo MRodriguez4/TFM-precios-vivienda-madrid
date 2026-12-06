@@ -3,7 +3,7 @@ Construcción del conjunto de estudio y de los escenarios de información D0-D3.
 
 Une los anuncios de venta de idealista18 (datos/procesados/idealista18/madrid_sale_2018.csv)
 con los indicadores de distrito de 2018 (datos/procesados/distritos/distritos_2018.csv) mediante el
-código de distrito, depura el resultado y define qué variables forma cada
+código de distrito, depura el resultado y define qué variables forman cada
 escenario:
 
     D0: características de la vivienda
@@ -14,7 +14,8 @@ escenario:
 Requiere haber ejecutado antes idealista18_madrid.py y distritos_2018.py.
 
 Salida (en datos/final/):
-    - conjunto_estudio.csv: un anuncio por inmueble con todas las variables.
+    - conjunto_estudio.csv: un anuncio por inmueble con sus identificadores, el precio y las
+      variables explicativas de los escenarios (las de D3, que incluye a los demás).
     - escenarios.json: variable objetivo, columna que agrupa la validación espacial y lista
       de variables explicativas de cada escenario.
     - seleccion_indicadores.csv: decisión sobre cada indicador evaluado para D2 y D3, con su motivo.
@@ -91,8 +92,8 @@ LOCALIZACION = [
 #   - no es casi constante (más de MIN_VALORES_DISTINTOS valores en los 21 distritos),
 #   - no mide el tamaño del distrito (|r| con la población <= MAX_R_POBLACION),
 #   - no repite a uno ya elegido (|r| < MAX_R_ENTRE_ELEGIDAS con todos ellos).
-# Si ningún representante la cumple, la dimensión queda sin representar porque
-# su información ya la aporta otro indicador elegido. El precio no interviene.
+# Si ningún representante la cumple, la dimensión queda sin representar; con las
+# dimensiones seleccionadas no ocurre. El precio no interviene.
 MIN_VALORES_DISTINTOS = 5
 MAX_R_POBLACION = 0.8
 MAX_R_ENTRE_ELEGIDAS = 0.9
@@ -235,10 +236,10 @@ def asignar_pliegues(conjunto):
     """Pliegue de cada vivienda en la validación aleatoria y en la espacial.
 
     Aleatoria: las viviendas se ordenan al azar (semilla fija) y se reparten por turnos, de
-    modo que los pliegues tienen el mismo tamaño. Espacial: sigue el criterio de GroupKFold de
-    scikit-learn; los distritos, de mayor a menor número de viviendas, se asignan uno a uno al
-    pliegue que tiene menos viviendas en ese momento, así que cada distrito queda entero en un
-    pliegue y los pliegues tienen tamaños parecidos.
+    modo que los pliegues tienen el mismo tamaño, salvo una vivienda. Espacial: sigue el criterio
+    de GroupKFold de scikit-learn; los distritos, de mayor a menor número de viviendas, se
+    asignan uno a uno al pliegue que tiene menos viviendas en ese momento, así que cada distrito
+    queda entero en un pliegue y los pliegues tienen tamaños parecidos.
     """
     orden = np.random.default_rng(SEMILLA).permutation(len(conjunto))
     aleatorio = np.empty(len(conjunto), dtype=int)

@@ -4,9 +4,9 @@ Indicadores socioeconómicos y del entorno de los 21 distritos de Madrid (2018).
 Fuente: "Panel de indicadores de distritos y barrios" del Ayuntamiento de Madrid
 (ficheros datos/originales/ayuntamiento/20XX-indicadores-distritos). Cada fichero tiene una hoja por
 distrito con filas = indicadores y columnas = ciudad, distrito y barrios.
-En todas las hojas el distrito ocupa las columnas 3 (porcentaje o ratio) y
-4 (valor absoluto o nivel); los indicadores con un único valor están en la 4
-o, si esta está vacía, en la 3.
+En todas las hojas el distrito ocupa las columnas D (porcentaje o ratio) y
+E (valor absoluto o nivel) del Excel, COL_PCT y COL_VALOR en el código; los
+indicadores con un único valor están en la E o, si esta está vacía, en la D.
 
 Como los paneles se publican con retraso, la información de 2018 está repartida
 entre varios ficheros. Para cada indicador se indica de qué panel sale y qué
@@ -385,15 +385,16 @@ def construir_tabla():
         for panel in sorted({ind[1] for ind in INDICADORES})
         for cod in DISTRITOS
     }
+    # Cada hoja debe ser la del distrito que indica su nombre
+    for (panel, cod), hoja in hojas.items():
+        cabecera = normalizar(hoja.iat[1, COL_PCT])
+        if cabecera != normalizar(HOJAS[cod]):
+            raise ValueError(f"La hoja {HOJAS[cod]} del panel {panel} es de {cabecera}")
 
     for cod, nombre in DISTRITOS.items():
         fila = {"COD_DISTRITO": cod, "DISTRITO": nombre}
         for col, panel, etiqueta, tipo, despues, fecha, _ in INDICADORES:
             hoja = hojas[(panel, cod)]
-            cabecera = normalizar(hoja.iat[1, COL_PCT])
-            if cabecera != normalizar(HOJAS[cod]):
-                raise ValueError(f"La hoja {HOJAS[cod]} del panel {panel} es de {cabecera}")
-
             try:
                 n = buscar_fila(hoja, etiqueta, despues)
             except KeyError as e:
